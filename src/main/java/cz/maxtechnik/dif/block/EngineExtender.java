@@ -49,9 +49,11 @@ public class EngineExtender extends Block implements SimpleWaterloggedBlock, IWr
 		Direction newFacing=context.getClickedFace();
 		boolean water=context.getLevel().getFluidState(context.getClickedPos()).getType().equals(Fluids.WATER);
 		if(newFacing.equals(Direction.UP)){
-			if(level.getBlockState(context.getClickedPos().below()).getBlock() instanceof Engine)
-				newFacing=level.getBlockState(context.getClickedPos().below()).getValue(FACING);
-			else newFacing=context.getHorizontalDirection();
+			BlockState belowState=level.getBlockState(context.getClickedPos().below());
+			if(belowState.getBlock() instanceof Engine && belowState.hasProperty(Engine.FACING)){
+				Direction engineFacing=belowState.getValue(Engine.FACING);
+				newFacing=engineFacing.getAxis().isHorizontal()?engineFacing:context.getHorizontalDirection();
+			}else newFacing=context.getHorizontalDirection();
 			return this.defaultBlockState().setValue(FACING,newFacing).setValue(TOP,true).setValue(WATERLOGGED,water);
 		}else{
 			if(newFacing.equals(Direction.DOWN)) newFacing=context.getHorizontalDirection().getOpposite();
